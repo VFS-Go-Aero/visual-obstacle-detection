@@ -11,6 +11,9 @@ import sensor_msgs_py.point_cloud2 as pc2
 from std_msgs.msg import Header
 
 
+# -- general configuration --
+MAX_DIST = 6.0    # maximum valid distance (metres)
+
 # ── sector-map config ─────────────────────────────────────────────────────────
 N_AZ = 32     # azimuth bins   (360 / 32 = 11.25° each)
 N_EL = 8     # elevation bins (180 / 8 = 22.5° each)
@@ -50,7 +53,7 @@ def build_sector_map(points: np.ndarray,
     # drop NaN and zero-distance points
     finite_mask = np.isfinite(points).all(axis=1)
     dists = np.linalg.norm(points, axis=1)
-    valid = finite_mask & (dists > 0) & (dists <= 6.0)
+    valid = finite_mask & (dists > 0) & (dists <= MAX_DIST)
 
     if not np.any(valid):
         return np.zeros((0, 3), dtype=np.float32), np.zeros(0, dtype=np.uint32)
